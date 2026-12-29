@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy Birthday Abdulla</title>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Cormorant+Garamond:ital@1&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#f7e9e2;font-family:'Cormorant Garamond',serif;font-style:italic;color:#7a2a45}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+div{position:fixed;pointer-events:none;transition:opacity .8s}
+.hide{opacity:0}
+#intro{top:12%;width:100%;text-align:center;font-size:22px}
+#hint{bottom:7%;width:100%;text-align:center;font-size:18px}
+#wish{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:radial-gradient(circle at 25% 30%,#e8468a,#c0104c 50%,#8c0635);clip-path:circle(0 at 50% 30%);transition:clip-path 1s,opacity .8s}
+#wish.on{clip-path:circle(150% at 50% 30%)}
+#wish h1{font:normal clamp(56px,13vw,120px)/.95 'Abril Fatface',serif;margin:12px}
+#wish i{width:180px;height:14px;border-top:3px solid #f4c655;border-radius:50%}
+#wish p{font-size:21px;padding:4px 16px}
+#end{left:0;bottom:5%;padding:14px 28px 14px 5vw;background:#fff8}
+#end h2{font:normal clamp(40px,7vw,76px) 'Great Vibes',cursive;color:#c21c56}
+#end h3{font-size:clamp(22px,3.5vw,34px);font-weight:400}
+#end p{font-size:19px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="intro">a little something for you</div>
+<div id="hint">pull &amp; release (or tap)</div>
+<div id="wish"><p>make a wish…</p><h1>Happy<br>Birthday</h1><i></i><p>Dear Brother Abdulla ❤️‍🩹</p></div>
+<div id="end" class="hide"><p>and… make it count</p><h2>Happy Birthday</h2><h3>Dear Brother Abdulla ❤️‍🩹</h3><p>here’s to a year that blooms</p></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),$=id=>document.getElementById(id);
+let W,H,state=0,t0=0,drag=null,pull=0,parts=[];
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+onresize=size;size();
+const R=Math.random,cols=['#e8467c','#f27ba5','#f7a8c0','#f2b84b','#d62a66'];
+function heart(px,py,s,col,rot=0){
+  x.save();x.translate(px,py);x.rotate(rot);x.scale(s,s);x.beginPath();x.moveTo(0,.9);
+  x.bezierCurveTo(-1.5,-.1,-.8,-1.2,0,-.45);x.bezierCurveTo(.8,-1.2,1.5,-.1,0,.9);
+  x.fillStyle=col;x.fill();x.restore();
+}
+// phuler heart er vitorer point
+const bloom=[];
+while(bloom.length<700){
+  const a=R()*2.6-1.3,b=R()*2.4-1.2,y=-b;
+  if((a*a+y*y-1)**3-a*a*y**3<0)bloom.push({a,b,s:5+R()*6,c:cols[R()*5|0],r:R()-.5,d:R()});
+}
+function branch(px,py,len,ang,w,depth,g){
+  if(g<=0||depth>5)return;
+  const k=Math.min(g,1),ex=px+Math.cos(ang)*len*k,ey=py+Math.sin(ang)*len*k;
+  x.strokeStyle='#4a2028';x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(px,py);x.lineTo(ex,ey);x.stroke();
+  if(g>1){branch(ex,ey,len*.75,ang-.45,w*.65,depth+1,g-1);branch(ex,ey,len*.75,ang+.42,w*.65,depth+1,g-1)}
+}
+const origin=()=>({x:W*.3,y:H*.74}),target=()=>({x:W*.62,y:H*.32});
+function bow(){
+  const o=origin(),h=target(),a=Math.atan2(h.y-o.y,h.x-o.x);
+  x.save();x.translate(o.x,o.y);x.rotate(a);
+  x.strokeStyle='#4a2028';x.lineWidth=4;x.beginPath();x.arc(-20,0,48,-1.2,1.2);x.stroke();
+  const tx=-20+48*Math.cos(1.2),ty=48*Math.sin(1.2),nock=tx-pull;
+  x.lineWidth=1;x.beginPath();x.moveTo(tx,-ty);x.lineTo(nock,0);x.lineTo(tx,ty);x.stroke();
+  if(state==0){x.lineWidth=3;x.beginPath();x.moveTo(nock,0);x.lineTo(nock+80,0);x.stroke();heart(nock+84,0,8,'#d62a66',-1.57)}
+  x.restore();
+}
+function shoot(){if(state!=0)return;state=1;t0=performance.now();$('hint').className='hide'}
+c.onpointerdown=e=>{if(state==0)drag={x:e.clientX,y:e.clientY};else if(state==3&&performance.now()-t0>8000)location.reload()};
+c.onpointermove=e=>{if(drag)pull=Math.min(40,Math.hypot(e.clientX-drag.x,e.clientY-drag.y)/2)};
+c.onpointerup=c.onpointercancel=()=>{if(drag){drag=null;shoot()}};
+function go(s,now){state=s;t0=now}
+function frame(now){
+  const t=(now-t0)/1000,g=x.createLinearGradient(0,H,W,0);
+  g.addColorStop(0,'#f6cdbd');g.addColorStop(.5,'#fbf1e6');g.addColorStop(1,'#f5dfe4');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  const h=target();
+  if(state<2){
+    bow();
+    const beat=1+Math.sin(now/250)*.06;
+    x.shadowColor='#f27ba5';x.shadowBlur=40;heart(h.x,h.y,50*beat,'#d9386f');x.shadowBlur=0;
+    if(state==1){
+      const o=origin(),k=Math.min(t/.45,1),ang=Math.atan2(h.y-o.y,h.x-o.x);
+      const ax=o.x+(h.x-o.x)*k,ay=o.y+(h.y-o.y)*k;
+      x.strokeStyle='#4a2028';x.lineWidth=3;x.beginPath();x.moveTo(ax-Math.cos(ang)*70,ay-Math.sin(ang)*70);x.lineTo(ax,ay);x.stroke();
+      if(k==1)for(let i=0;i<30;i++){const d=(t-.45)*(60+i*5);heart(h.x+Math.cos(i)*d,h.y+Math.sin(i)*d,6,cols[i%5],i)}
+      if(t>1.3){go(2,now);$('intro').className='hide';$('wish').className='on'}
+    }
+  }else if(state==2){
+    if(t>4.5){go(3,now);$('wish').className='on hide'}
+  }else{
+    const narrow=W<700,bx=W*(narrow?.5:.68),base=H*(narrow?.68:.92),len=Math.min(H*(narrow?.16:.22),W*.3);
+    branch(bx,base,len*1.2,-Math.PI/2,len*.11,0,t*2.2);
+    const cy=base-len*2.7,r=Math.min(len*1.35,W*.42);
+    for(const p of bloom){
+      const k=Math.min(Math.max((t-2.2-p.d*2.5)*2,0),1);
+      if(k)heart(bx+p.a*r*.95,cy+p.b*r*.95,p.s*k*r/170,p.c,p.r);
+    }
+    if(t>1.5)$('end').className='';
+    if(t>3&&parts.length<50&&R()<.2)parts.push({x:bx+(R()-.5)*r*2,y:cy+R()*r*.6,v:.5+R(),s:3+R()*5,c:cols[R()*5|0],p:R()*9});
+    parts.forEach(p=>{p.y+=p.v;p.x+=Math.sin(now/600+p.p)*.7;heart(p.x,p.y,p.s,p.c,Math.sin(now/500+p.p))});
+    parts=parts.filter(p=>p.y<H+10);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
